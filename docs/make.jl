@@ -41,4 +41,5 @@ makedocs(;
 deploydocs(;
     repo = "github.com/GHE-jl/BoreholeResistance.jl",
     devbranch = "main",
+    versions = nothing,
 )

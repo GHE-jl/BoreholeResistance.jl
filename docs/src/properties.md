@@ -41,30 +41,8 @@ C_f = c_f \rho_f.
 
 Keep track of which convention a downstream function expects when crossing package boundaries.
 
-## Legacy polynomial fits (deprecated)
-
-Before [`fluid_property`](@ref) was added, the package shipped standalone polynomial fits for
-**pure water only**, valid from 0 °C to 100 °C at near-atmospheric pressure, fitted to data from
-the Engineering ToolBox:
-
-| Function | Property | Symbol | Unit |
-|---|---|---|---|
-| [`water_k`](@ref) | Thermal conductivity | ``k_f`` | W/m·K |
-| [`water_cp`](@ref) | Specific heat capacity | ``c_f`` | J/kg·K |
-| [`water_ρ`](@ref) | Density | ``\rho_f`` | kg/m³ |
-| [`water_μ`](@ref) | Dynamic viscosity | ``\mu_f`` | Pa·s |
-
-These four functions are **deprecated** in favor of `fluid_property(T, :water)` and emit a
-deprecation warning on every call. They are kept, still exported, and numerically unchanged for
-backward compatibility (they are also re-exported by `GroundHeatExchanger.jl`), but new code
-should use [`fluid_property`](@ref) instead.
-
 ## Functions on this page
 
 ```@docs
 fluid_property
-water_k
-water_cp
-water_ρ
-water_μ
 ```

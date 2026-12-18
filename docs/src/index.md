@@ -1,5 +1,7 @@
 # BoreholeResistance.jl
 
+These docs follow the latest release on main.
+
 *Thermal resistances of grouted borehole heat exchangers, in pure Julia.*
 
 `BoreholeResistance.jl` computes the steady-state thermal resistances that govern heat

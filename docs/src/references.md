@@ -49,8 +49,8 @@ The models implemented in this package are drawn from the following sources.
   (7th ed.). Wiley, New York.
   Cylindrical-shell conduction resistance used for ``R_p``.
 
-## Thermophysical property data
-
-- **The Engineering ToolBox.** Temperature-dependent data for the thermal conductivity, specific
-  heat, density and dynamic viscosity of liquid water, to which the legacy polynomial fits in
-  [Fluid properties](@ref) were calibrated. <https://www.engineeringtoolbox.com>
+- **Mileikovskyi, V., & Tkachenko, T.** (2021). Precise explicit approximations of the
+  Colebrook-White equation for engineering systems. In Z. Blikharskyy (Ed.), *Proceedings of
+  EcoComfort 2020* (pp. 303–310). Springer International Publishing.
+  <https://doi.org/10.1007/978-3-030-57340-9_37>
+  Explicit friction factor used by `friction_factor_Tkachenko_Mileikovskyi`.

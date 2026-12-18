@@ -29,8 +29,6 @@ Modules = [BoreholeResistance]
 ### Fluid property functions
 
 - [`fluid_property`](@ref) — water and antifreeze mixture properties via CoolProp
-- [`water_k`](@ref), [`water_cp`](@ref), [`water_ρ`](@ref), [`water_μ`](@ref) — deprecated, use
-  [`fluid_property`](@ref) instead
 
 !!! tip "Where the docstrings live"
     Full signatures and argument lists are rendered inline on the theory pages:

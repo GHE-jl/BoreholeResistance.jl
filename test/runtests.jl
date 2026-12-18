@@ -3,20 +3,6 @@ using BoreholeResistance
 
 @testset "BoreholeResistance.jl" begin
 
-    @testset "Water properties" begin
-        # Reference values at 20 °C (Engineering Toolbox)
-        @test water_k(20.0)  ≈ 0.5984   rtol=0.005
-        @test water_cp(20.0) ≈ 4182.0   rtol=0.005
-        @test water_ρ(20.0)  ≈ 998.2    rtol=0.005
-        @test water_μ(20.0)  ≈ 1.002e-3 rtol=0.01
-
-        # Physical monotonicity over 10–90 °C
-        Ts = 10.0:10.0:90.0
-        @test all(diff([water_k(T) for T in Ts]) .> 0)   # conductivity rises with T
-        @test all(diff([water_ρ(T) for T in Ts]) .< 0)   # density falls with T (above 4 °C)
-        @test all(diff([water_μ(T) for T in Ts]) .< 0)   # viscosity falls with T
-    end
-
     @testset "Reynolds number" begin
         # Re = 2r ρf V̇ / μf  — exact formula check
         @test Reynolds(1.0, 0.01, 1000.0, 0.001) ≈ 20000.0
@@ -28,7 +14,7 @@ using BoreholeResistance
         # Two overloads must be identical: cf·μf/kf == Cf·μf/(kf·ρf)
         @test Prandtl(kf, cf, μf) ≈ Prandtl(kf, cf * ρf, ρf, μf)
         # Water at 20 °C: Pr ≈ 7
-        @test Prandtl(water_k(20.0), water_cp(20.0), water_μ(20.0)) ≈ 7.0 rtol=0.05
+        @test Prandtl(fluid_property(20.0, :water)[[1, 2, 4]]...) ≈ 7.0 rtol=0.05
     end
 
     @testset "Nusselt number" begin
@@ -41,7 +27,7 @@ using BoreholeResistance
         @test Nusselt(4000.0 - 1e-6, 7.0, r) ≈ Nusselt(4000.0, 7.0, r) rtol = 1e-6
         @test Nusselt(2300.0, 7.0, r) ≈ 4.0
         # Two overloads must agree
-        kf, cf, ρf, μf = water_k(20.0), water_cp(20.0), water_ρ(20.0), water_μ(20.0)
+        kf, cf, ρf, μf = fluid_property(20.0, :water)
         V̇ = 1.0
         Re = Reynolds(V̇, r, ρf, μf)
         Pr = Prandtl(kf, cf, μf)
@@ -76,14 +62,14 @@ using BoreholeResistance
     end
 
     @testset "Fluid resistance" begin
-        r, kf = 0.0164, water_k(10.0)
+        r, kf = 0.0164, fluid_property(10.0, :water)[1]
         Nu = 4.0   # laminar
         # h = Nu·kf/(2r)  →  Rf = 1/(2πr·h) = 1/(π·Nu·kf)
         @test resistance_fluid(Nu, r, kf) ≈ 1.0 / (π * Nu * kf)
         # Higher Nu (better convection) → lower resistance
         @test resistance_fluid(20.0, r, kf) < resistance_fluid(4.0, r, kf)
         # Two overloads must agree
-        kf, cf, ρf, μf = water_k(10.0), water_cp(10.0), water_ρ(10.0), water_μ(10.0)
+        kf, cf, ρf, μf = fluid_property(10.0, :water)
         V̇ = 0.001
         Nu_num = Nusselt(V̇, r, kf, cf, ρf, μf)
         @test resistance_fluid(V̇, r, kf, cf, ρf, μf) ≈ resistance_fluid(Nu_num, r, kf)
@@ -93,7 +79,7 @@ using BoreholeResistance
     rb, ro, ri, s   = 0.075, 0.020, 0.0164, 0.08
     ks, kg, kp, ϵ   = 2.0, 1.0, 0.4, 5e-6
     H, T0           = 100.0, 10.0
-    kf, cf, ρf, μf  = water_k(T0), water_cp(T0), water_ρ(T0), water_μ(T0)
+    kf, cf, ρf, μf  = fluid_property(T0, :water)
     V_nom           = 15.0 / 1000 / 60   # 15 L/min → m³/s per pipe
     V̇_nom          = V_nom / (π * ri^2)  # mean fluid speed [m/s]
     Rp              = resistance_pipe(ro, ri, kp)
@@ -223,7 +209,7 @@ using BoreholeResistance
         kpi, kpo, kgc = 0.4, 0.4, 1.7
         ϵc  = 5e-6
         T0c = 10.0
-        kfc, cfc, ρfc, μfc = water_k(T0c), water_cp(T0c), water_ρ(T0c), water_μ(T0c)
+        kfc, cfc, ρfc, μfc = fluid_property(T0c, :water)
         ṁc  = 3.25
         Vc  = ṁc / ρfc
 
@@ -280,7 +266,7 @@ using BoreholeResistance
         Hg  = 200.0
         R1g, R12g = 0.0209, 0.0798        # Table 2 (Borehole 3b) and Section 4 (Borehole 3)
         T0g = 10.0
-        cfg, ρfg = water_cp(T0g), water_ρ(T0g)
+        kfg, cfg, ρfg, μfg = fluid_property(T0g, :water)
         ṁg  = 0.8
         Vg  = ṁg / ρfg
 
@@ -298,11 +284,11 @@ using BoreholeResistance
         # Full-geometry overload must agree with the short-form overload (same R1, R12)
         rbc3, roo3, roi3, rio3, rii3 = 0.1524 / 2, 0.1143 / 2, 0.0973 / 2, 0.0603 / 2, 0.0494 / 2
         R1full, R12full = resistance_coaxial(Vg, rii3, rio3, roi3, roo3, rbc3, 2.5, 0.4, 10.0,
-            water_k(T0g), cfg, ρfg, water_μ(T0g), 5e-6)
+            kfg, cfg, ρfg, μfg, 5e-6)
         Rbe_grad_short = resistance_coaxial_effective(Vg, Hg, cfg, ρfg, R1full, R12full;
             model="UHF_gradient")
         Rbe_grad_full  = resistance_coaxial_effective(Vg, Hg, rii3, rio3, roi3, roo3, rbc3, 2.5,
-            0.4, 10.0, water_k(T0g), cfg, ρfg, water_μ(T0g), 5e-6; model="UHF_gradient")
+            0.4, 10.0, kfg, cfg, ρfg, μfg, 5e-6; model="UHF_gradient")
         @test Rbe_grad_short ≈ Rbe_grad_full
     end
 
@@ -358,18 +344,6 @@ using BoreholeResistance
         @test ρ10_ref ≈ ρ10 rtol = 1e-2
         @test ρ11_ref ≈ ρ11 rtol = 1e-2
         @test ρ12_ref ≈ ρ12 rtol = 1e-2
-    end
-
-    @testset "fluid_property(:water) vs water_ series" begin
-        # Stops short of 100 °C: at P = 100 kPa water's actual boiling point is ≈99.6 °C, above
-        # which CoolProp's equation of state switches to the vapor branch (see fluid_property.jl).
-        for T in 0.0:10.0:90.0
-            k, cp, ρ, μ = fluid_property(T, :water)
-            @test k  ≈ water_k(T)  rtol = 5e-3
-            @test cp ≈ water_cp(T) rtol = 5e-3
-            @test ρ  ≈ water_ρ(T)  rtol = 5e-3
-            @test μ  ≈ water_μ(T)  rtol = 2e-2
-        end
     end
 
     @testset "fluid_property error handling" begin
